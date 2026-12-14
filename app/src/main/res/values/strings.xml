@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Aura AI Launcher</string>
+    <string name="accessibility_service_label">Aura AI Device Control</string>
+    <string name="accessibility_service_description">Allows Aura AI Assistant to read screen context, tap buttons, scroll, type messages, and control apps on your behalf like a human assistant.</string>
+    <string name="notification_listener_label">Aura Notification Reader</string>
+    <string name="qs_tile_label">Ask Aura AI</string>
+    <string name="device_admin_label">Aura Screen Lock Control</string>
+    <string name="device_admin_description">Allows Aura AI Assistant to instantly lock your phone screen when you say lock my phone.</string>
+    <!-- Optional: Paste your Firebase Realtime Database URL here before building APK so distributed phones auto-connect -->
+    <string name="default_firebase_db_url"></string>
+</resources>

@@ -1,0 +1,2 @@
+-keep class com.aura.launcher.** { *; }
+-keep class rikka.shizuku.** { *; }

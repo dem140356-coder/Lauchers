@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Aura HTML5 Cyber HUD</title>
+<style>
+  :root {
+    --bg: #050814;
+    --glass: rgba(16, 22, 42, 0.78);
+    --border: rgba(0, 240, 255, 0.28);
+    --cyan: #00F0FF;
+    --violet: #7B61FF;
+    --emerald: #10B981;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    background: radial-gradient(circle at top right, #12183a 0%, var(--bg) 55%);
+    color: var(--text);
+    padding: 14px;
+    min-height: 100vh;
+  }
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(12px);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .title { font-size: 18px; font-weight: 800; color: var(--cyan); }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.18);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .btn:active { transform: scale(0.96); border-color: var(--cyan); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #030712;
+    border: none;
+    font-weight: 800;
+  }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  input, textarea {
+    width: 100%;
+    background: rgba(4, 7, 15, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--cyan); }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .telemetry {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .telemetry strong { color: var(--text); }
+  .calc-display {
+    text-align: right;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    color: var(--cyan);
+    min-height: 40px;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .status-log {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--emerald);
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 10px;
+    padding: 8px;
+    min-height: 28px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <div>
+        <div class="title" id="hudTitle">Aura Web HUD</div>
+        <div class="sub" id="hudSub">HTML5 + Native Android Bridge Active</div>
+      </div>
+      <div class="pill" id="bridgeBadge">ONLINE</div>
+    </div>
+    <div class="telemetry">
+      <span>Battery: <strong id="batVal">--%</strong></span>
+      <span>Engine: <strong id="engVal">Hybrid</strong></span>
+      <span>RAM Free: <strong id="ramVal">--</strong></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Instant HTML-to-Phone Actions</div>
+    <div class="row">
+      <input id="cmdInput" placeholder="Type command e.g. Bhai ko call karo..." />
+      <button class="btn btn-primary" style="width: 78px;" onclick="sendNativeCommand()">RUN</button>
+    </div>
+    <div class="grid">
+      <button class="btn" onclick="quickCmd('Torch jalao')">Torch Toggle</button>
+      <button class="btn" onclick="quickCmd('Notifications padho')">Read Alerts</button>
+      <button class="btn" onclick="quickCmd('Screenshot lo')">Screenshot</button>
+      <button class="btn" onclick="openPortal('https://www.google.com')">Google</button>
+      <button class="btn" onclick="openPortal('https://www.youtube.com')">YouTube</button>
+      <button class="btn" onclick="openPortal('https://en.wikipedia.org')">Wikipedia</button>
+    </div>
+    <div class="status-log" id="actionLog">Ready — HTML5 HUD connected.</div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Quick Smart Notes</div>
+    <textarea id="notesBox" rows="3" placeholder="Save quick reminders, numbers, or commands..."></textarea>
+    <div class="row">
+      <button class="btn" style="flex:1" onclick="saveNote()">Save Note</button>
+      <button class="btn" style="flex:1" onclick="speakNote()">Speak Note</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Cyber Calculator</div>
+    <div class="calc-display" id="calcDisp">0</div>
+    <div class="calc-grid">
+      <button class="btn" onclick="calcAdd('7')">7</button>
+      <button class="btn" onclick="calcAdd('8')">8</button>
+      <button class="btn" onclick="calcAdd('9')">9</button>
+      <button class="btn" onclick="calcAdd('/')">÷</button>
+      <button class="btn" onclick="calcAdd('4')">4</button>
+      <button class="btn" onclick="calcAdd('5')">5</button>
+      <button class="btn" onclick="calcAdd('6')">6</button>
+      <button class="btn" onclick="calcAdd('*')">×</button>
+      <button class="btn" onclick="calcAdd('1')">1</button>
+      <button class="btn" onclick="calcAdd('2')">2</button>
+      <button class="btn" onclick="calcAdd('3')">3</button>
+      <button class="btn" onclick="calcAdd('-')">−</button>
+      <button class="btn" onclick="calcClear()">C</button>
+      <button class="btn" onclick="calcAdd('0')">0</button>
+      <button class="btn btn-primary" onclick="calcEval()">=</button>
+      <button class="btn" onclick="calcAdd('+')">+</button>
+    </div>
+  </div>
+
+<script>
+  const notesBox = document.getElementById('notesBox');
+  notesBox.value = localStorage.getItem('aura_quick_notes') || '';
+
+  function refreshTelemetry() {
+    if (window.AuraNative && window.AuraNative.getTelemetryJson) {
+      try {
+        const data = JSON.parse(window.AuraNative.getTelemetryJson());
+        document.getElementById('hudTitle').textContent = (data.assistantName || 'Aura') + ' Web HUD';
+        document.getElementById('hudSub').textContent = 'Welcome ' + (data.userName || 'Boss') + ' • Native Bridge Ready';
+        document.getElementById('batVal').textContent = (data.battery || '--') + '%';
+        document.getElementById('engVal').textContent = data.engines || 'STD';
+        document.getElementById('ramVal').textContent = data.ramFree || '--';
+        document.getElementById('bridgeBadge').textContent = 'NATIVE LINKED';
+        if (data.accent) document.documentElement.style.setProperty('--cyan', data.accent);
+      } catch (e) {}
+    } else {
+      document.getElementById('bridgeBadge').textContent = 'WEB MODE';
+    }
+  }
+
+  function sendNativeCommand() {
+    const val = document.getElementById('cmdInput').value.trim();
+    if (!val) return;
+    quickCmd(val);
+    document.getElementById('cmdInput').value = '';
+  }
+
+  function quickCmd(cmd) {
+    document.getElementById('actionLog').textContent = 'Sent: ' + cmd;
+    if (window.AuraNative && window.AuraNative.runCommand) {
+      window.AuraNative.runCommand(cmd);
+    }
+  }
+
+  function openPortal(url) {
+    if (window.AuraNative && window.AuraNative.openUrl) {
+      window.AuraNative.openUrl(url);
+    } else {
+      window.open(url, '_blank');
+    }
+  }
+
+  function saveNote() {
+    localStorage.setItem('aura_quick_notes', notesBox.value);
+    document.getElementById('actionLog').textContent = 'Note saved locally.';
+  }
+
+  function speakNote() {
+    const text = notesBox.value.trim();
+    if (!text) return;
+    if (window.AuraNative && window.AuraNative.speak) {
+      window.AuraNative.speak(text);
+    }
+  }
+
+  let calcExpr = '';
+  function calcAdd(ch) {
+    calcExpr += ch;
+    document.getElementById('calcDisp').textContent = calcExpr || '0';
+  }
+  function calcClear() {
+    calcExpr = '';
+    document.getElementById('calcDisp').textContent = '0';
+  }
+  function calcEval() {
+    try {
+      if (!/^[0-9+\-*/.() ]+$/.test(calcExpr)) throw new Error('Invalid');
+      const res = Function('"use strict";return (' + calcExpr + ')')();
+      calcExpr = String(res);
+      document.getElementById('calcDisp').textContent = calcExpr;
+    } catch (e) {
+      document.getElementById('calcDisp').textContent = 'Error';
+      calcExpr = '';
+    }
+  }
+
+  refreshTelemetry();
+  setInterval(refreshTelemetry, 8000);
+</script>
+</body>
+</html>
